@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: worksphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-worksphere_dev_password}
+      POSTGRES_DB: worksphere
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - internal_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U worksphere"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  analytics:
+    build:
+      context: ./apps/analytics
+    environment:
+      SERVICE_AUTH_TOKEN: ${SERVICE_AUTH_TOKEN:-dev_internal_service_token_worksphere}
+    networks:
+      - internal_net
+
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      NODE_ENV: production
+      USE_EMBEDDED_PG: "false"
+      USE_IN_MEMORY_QUEUE: "false"
+      DATABASE_URL: postgresql://worksphere:${POSTGRES_PASSWORD:-worksphere_dev_password}@postgres:5432/worksphere
+      REDIS_URL: redis://redis:6379
+      ANALYTICS_SERVICE_URL: http://analytics:8000
+      SERVICE_AUTH_TOKEN: ${SERVICE_AUTH_TOKEN:-dev_internal_service_token_worksphere}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change_me_access_secret_min_32_chars}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change_me_refresh_secret_min_32_chars}
+      FRONTEND_URL: http://localhost:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    networks:
+      - internal_net
+      - edge_net
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+    networks:
+      - edge_net
+
+  nginx:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - web
+      - api
+    networks:
+      - edge_net
+
+volumes:
+  pg_data:
+  redis_data:
+
+networks:
+  internal_net:
+    internal: true
+  edge_net:
