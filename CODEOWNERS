@@ -1,0 +1,5 @@
+* @worksphere-platform-team
+/apps/api/ @worksphere-backend-team
+/apps/analytics/ @worksphere-data-team
+/apps/web/ @worksphere-frontend-team
+/infra/ @worksphere-sre-team

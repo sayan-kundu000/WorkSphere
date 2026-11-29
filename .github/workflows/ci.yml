@@ -1,0 +1,46 @@
+name: WorkSphere CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix apps/api ci
+      - run: npm --prefix apps/api run typecheck
+      - run: npm --prefix apps/api test
+
+  analytics-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: uv --directory apps/analytics sync --extra dev
+      - run: uv --directory apps/analytics run pytest
+
+  web-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix apps/web ci
+      - run: npm --prefix apps/web run lint
+      - run: npm --prefix apps/web test
+      - run: npm --prefix apps/web run build
+
+  security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm --prefix apps/api audit --audit-level=high || true
+      - run: npm --prefix apps/web audit --audit-level=high || true

@@ -1,0 +1,19 @@
+{
+  "name": "worksphere",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WorkSphere Multi-Tenant Project Management & Workflow Automation Platform",
+  "scripts": {
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:analytics": "uv --directory apps/analytics run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload",
+    "dev": "node scripts/dev-runner.mjs",
+    "build:api": "npm --prefix apps/api run build",
+    "build:web": "npm --prefix apps/web run build",
+    "test:api": "npm --prefix apps/api test",
+    "test:web": "npm --prefix apps/web test",
+    "test:analytics": "uv --directory apps/analytics run pytest",
+    "lint:api": "npm --prefix apps/api run typecheck",
+    "lint:web": "npm --prefix apps/web run lint"
+  }
+}
