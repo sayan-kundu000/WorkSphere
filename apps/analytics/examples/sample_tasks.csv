@@ -1,0 +1,6 @@
+task_id,organization_id,project_id,status,priority,estimated_hours,created_at,due_date,completed_at,assignee_id
+t-101,org-acme,proj-auth,done,urgent,6.0,2026-11-20T09:00:00Z,2026-11-22T17:00:00Z,2026-11-21T15:00:00Z,user-pm
+t-102,org-acme,proj-auth,in_progress,high,4.5,2026-11-21T10:00:00Z,2026-11-25T17:00:00Z,,user-member
+t-103,org-acme,proj-flow,blocked,urgent,8.0,2026-11-18T08:00:00Z,2026-11-24T17:00:00Z,,user-member
+t-104,org-acme,proj-flow,in_review,medium,3.0,2026-11-25T11:00:00Z,2026-12-05T17:00:00Z,,user-owner
+t-105,org-acme,proj-flow,done,low,2.0,2026-11-22T12:00:00Z,2026-11-26T17:00:00Z,2026-11-23T12:00:00Z,user-pm
