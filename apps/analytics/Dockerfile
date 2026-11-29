@@ -3,9 +3,9 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN addgroup --system worksphere && adduser --system --ingroup worksphere worksphere
 COPY pyproject.toml ./
-RUN pip install --no-cache-dir .
 COPY worksphere_analytics ./worksphere_analytics
 COPY app ./app
+RUN pip install --no-cache-dir .
 USER worksphere
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1

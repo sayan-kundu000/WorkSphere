@@ -17,27 +17,33 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+      - name: Normalize lowercase GHCR image prefix
+        id: prep
+        run: echo "prefix=$(echo "ghcr.io/${{ github.repository }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
         with:
           context: ./apps/api
           push: ${{ github.event_name == 'push' }}
-          tags: ghcr.io/${{ github.repository }}/api:${{ github.sha }}
-      - uses: docker/build-push-action@v6
+          tags: ${{ steps.prep.outputs.prefix }}/api:${{ github.sha }}
+      - name: Build and push Analytics image
+        uses: docker/build-push-action@v6
         with:
           context: ./apps/analytics
           push: ${{ github.event_name == 'push' }}
-          tags: ghcr.io/${{ github.repository }}/analytics:${{ github.sha }}
-      - uses: docker/build-push-action@v6
+          tags: ${{ steps.prep.outputs.prefix }}/analytics:${{ github.sha }}
+      - name: Build and push Web image
+        uses: docker/build-push-action@v6
         with:
           context: ./apps/web
           push: ${{ github.event_name == 'push' }}
-          tags: ghcr.io/${{ github.repository }}/web:${{ github.sha }}
+          tags: ${{ steps.prep.outputs.prefix }}/web:${{ github.sha }}
 
   deploy-staging:
     needs: build-and-publish

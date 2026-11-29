@@ -18,6 +18,9 @@ dev = [
   "pypdf>=5.1.0",
 ]
 
+[tool.setuptools]
+packages = ["worksphere_analytics", "app"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
